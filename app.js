@@ -73,6 +73,31 @@ const SEMIFINALS = [
 ];
 
 /* =====================================================
+   PIRAMIDA FINALA — TRAGEREA LA SORTI ESTE DEJA FACUTA
+   Aceste perechi sunt fixe si separate pentru fiecare disciplina.
+===================================================== */
+
+const FINAL_BRACKETS = {
+  "8ball": {
+    "F-QF1": ["Bugnar Mihai", "Șimon Daniel"],
+    "F-QF2": ["Vali Ulise", "Pop Andrei"],
+    "F-QF3": ["Liță Nicolae", "Petri Ionut"],
+    "F-QF4": ["Florut Adrian (Pietroi)", "Robert Laza"]
+  },
+  "9ball": {
+    "F-QF1": ["Robert Laza", "Pop Calin"],
+    "F-QF2": ["Bugnar Mihai", "Pop Andrei"],
+    "F-QF3": ["Liță Nicolae", "Alex Rus"],
+    "F-QF4": ["Șimon Daniel", "Alexa Mihai"]
+  }
+};
+
+const FINAL_SEMIFINALS = {
+  "F-SF1": ["F-QF1", "F-QF2"],
+  "F-SF2": ["F-QF3", "F-QF4"]
+};
+
+/* =====================================================
    UTILITARE
 ===================================================== */
 
@@ -381,97 +406,93 @@ function renderPlayoff(matches = allMatches) {
    TOP 8
 ===================================================== */
 
-function getFinalQualifiedPlayers(matches = allMatches) {
-  const q = getQualifiedPlayers(matches);
-  const sf1 = getWinner(getMatchByCode("P-SF1", matches));
-  const sf2 = getWinner(getMatchByCode("P-SF2", matches));
-  return [
-    q.group1First,
-    q.group1Second,
-    q.group2First,
-    q.group3First,
-    q.group4First,
-    q.group5First,
-    sf1,
-    sf2
-  ].filter(Boolean);
-}
+function getFinalBracketPlayers(discipline, code, matches = allMatches) {
+  const fixed = FINAL_BRACKETS[discipline] || {};
+  if (fixed[code]) return fixed[code];
 
-function getFinalMatchPlayers(code, matches = allMatches) {
-  const stored = getMatchByCode(code, matches);
-  if (code.startsWith("F-QF")) {
-    return stored ? [stored.player1, stored.player2] : [null, null];
+  if (FINAL_SEMIFINALS[code]) {
+    return FINAL_SEMIFINALS[code].map(sourceCode =>
+      getWinner(getMatchByCode(sourceCode, matches))
+    );
   }
-  const sources = {
-    "F-SF1": ["F-QF1", "F-QF2"],
-    "F-SF2": ["F-QF3", "F-QF4"],
-    "F-FINAL": ["F-SF1", "F-SF2"]
-  };
-  const sourceCodes = sources[code] || [];
-  return sourceCodes.map(source => getWinner(getMatchByCode(source, matches)));
+
+  if (code === "F-FINAL") {
+    return ["F-SF1", "F-SF2"].map(sourceCode =>
+      getWinner(getMatchByCode(sourceCode, matches))
+    );
+  }
+
+  return [];
 }
 
 function renderTop8(matches = allMatches) {
   const container = document.getElementById("top8Bracket");
   if (!container) return;
 
-  const qualified = getFinalQualifiedPlayers(matches);
-  const rounds = [
-    { title: "SFERTURI DE FINALĂ", subtitle: "8 jucători → 4", matches: [
-      ["F-QF1", "Sfertul 1"], ["F-QF2", "Sfertul 2"],
-      ["F-QF3", "Sfertul 3"], ["F-QF4", "Sfertul 4"]
-    ]},
-    { title: "SEMIFINALE", subtitle: "4 jucători → 2", matches: [
-      ["F-SF1", "Semifinala 1"], ["F-SF2", "Semifinala 2"]
-    ]},
-    { title: "MAREA FINALĂ", subtitle: "2 jucători → campion", matches: [
-      ["F-FINAL", "Finala mare"]
-    ]}
-  ];
+  const discipline = PAGE_DISCIPLINE || "8ball";
+  const qfCodes = ["F-QF1", "F-QF2", "F-QF3", "F-QF4"];
 
-  function finalMatchCard(code, label) {
+  function playerLabel(player, fallback) {
+    return player ? escapeHtml(player) : fallback;
+  }
+
+  function finalMatchCard(code, label, players, fallback1, fallback2) {
     const stored = getMatchByCode(code, matches);
-    const players = getFinalMatchPlayers(code, matches);
     const valid = stored && players[0] && players[1] &&
-      [stored.player1, stored.player2].includes(players[0]) &&
-      [stored.player1, stored.player2].includes(players[1]);
+      ((stored.player1 === players[0] && stored.player2 === players[1]) ||
+       (stored.player1 === players[1] && stored.player2 === players[0]));
     const winner = valid ? getWinner(stored) : null;
+
     return `
-      <article class="final-match ${winner ? "has-winner" : ""}">
-        <div class="final-match-head">
-          <span>${escapeHtml(label)}</span>
-          ${valid ? `<b>${Number(stored.score1)} – ${Number(stored.score2)}</b>` : `<small>În așteptare</small>`}
-        </div>
-        <div class="final-player ${winner === players[0] ? "winner" : ""}">
-          <span class="final-player-name">${players[0] ? escapeHtml(players[0]) : "Se stabilește după tragerea la sorți / runda anterioară"}</span>
-          ${valid ? `<strong>${Number(stored.score1)}</strong>` : ""}
-        </div>
-        <div class="final-player ${winner === players[1] ? "winner" : ""}">
-          <span class="final-player-name">${players[1] ? escapeHtml(players[1]) : "În așteptare"}</span>
-          ${valid ? `<strong>${Number(stored.score2)}</strong>` : ""}
-        </div>
-      </article>
+      <div class="bracket-match final-bracket-match">
+        <span>${label}</span>
+        <strong class="${winner === players[0] ? "match-winner" : ""}">${playerLabel(players[0], fallback1)}</strong>
+        <span>VS</span>
+        <strong class="${winner === players[1] ? "match-winner" : ""}">${playerLabel(players[1], fallback2)}</strong>
+        ${valid ? `<div class="match-score">${stored.score1} – ${stored.score2}</div>` : `<small>Scor neintrodus</small>`}
+      </div>
     `;
   }
 
+  const qfPlayers = Object.fromEntries(qfCodes.map(code => [
+    code,
+    getFinalBracketPlayers(discipline, code, matches)
+  ]));
+  const sf1Players = getFinalBracketPlayers(discipline, "F-SF1", matches);
+  const sf2Players = getFinalBracketPlayers(discipline, "F-SF2", matches);
+  const finalPlayers = getFinalBracketPlayers(discipline, "F-FINAL", matches);
+  const finalMatch = getMatchByCode("F-FINAL", matches);
+  const champion = finalMatch ? getWinner(finalMatch) : null;
+
   container.innerHTML = `
-    <div class="final-bracket-intro">
-      <div>
-        <span class="final-kicker">CUPA BOEMIA • ${disciplineName(PAGE_DISCIPLINE)}</span>
-        <h3>Piramida campionilor</h3>
-        <p>8 jucători calificați. Câștigătorii avansează automat în runda următoare după salvarea scorurilor.</p>
+    <div class="bracket-round final-champions-bracket">
+      <div class="final-bracket-heading">
+        <div>
+          <h3>PIRAMIDA CAMPIONILOR</h3>
+          <p>${disciplineName(discipline)} · 8 jucători · Sferturi → semifinale → finală</p>
+        </div>
+        <div class="final-bracket-count"><strong>8/8</strong><small>CALIFICAȚI</small></div>
       </div>
-      <div class="final-qualified-count"><strong>${qualified.length}/8</strong><span>calificați</span></div>
+
+      <h4>SFERTURI DE FINALĂ</h4>
+      <div class="final-bracket-grid">
+        ${qfCodes.map((code, index) => finalMatchCard(
+          code, `SFERTUL ${index + 1}`, qfPlayers[code], "Jucător 1", "Jucător 2"
+        )).join("")}
+      </div>
+
+      <h4>SEMIFINALE</h4>
+      <div class="final-bracket-grid">
+        ${finalMatchCard("F-SF1", "SEMIFINALA 1", sf1Players, "Câștigător sfert 1", "Câștigător sfert 2")}
+        ${finalMatchCard("F-SF2", "SEMIFINALA 2", sf2Players, "Câștigător sfert 3", "Câștigător sfert 4")}
+      </div>
+
+      <h4>MAREA FINALĂ</h4>
+      <div class="final-bracket-grid final-bracket-last">
+        ${finalMatchCard("F-FINAL", "FINALA", finalPlayers, "Câștigător semifinala 1", "Câștigător semifinala 2")}
+      </div>
+      ${champion ? `<div class="final-champion"><span>🏆 CAMPION</span><strong>${escapeHtml(champion)}</strong></div>` : ""}
     </div>
-    <div class="final-bracket-grid">
-      ${rounds.map((round, index) => `
-        <section class="final-round final-round-${index + 1}">
-          <header><h4>${round.title}</h4><p>${round.subtitle}</p></header>
-          ${round.matches.map(([code, label]) => finalMatchCard(code, label)).join("")}
-        </section>
-      `).join("")}
-    </div>
-    <p class="final-bracket-note">Sferturile se completează din Administrare, după tragerea la sorți. Semifinalele și finala preiau automat câștigătorii rundelor precedente.</p>
   `;
 }
 
@@ -486,8 +507,9 @@ function groupLabel(group) {
     return "Playoff " + group.replace("P-", "");
   }
   if (group.startsWith("F-")) {
-    return "Piramidă " + group.replace("F-", "").replace("QF", "Sfert ").replace("SF", "Semifinala ").replace("FINAL", "Marea finală");
+    return "Piramida " + group.replace("F-", "");
   }
+
   return "Grupa " + group;
 }
 
@@ -648,12 +670,12 @@ function getAdminParticipants() {
     return sources.map(code => winners[code]).filter(Boolean);
   }
 
-  if (group.startsWith("F-QF")) {
-    return getFinalQualifiedPlayers(matches);
+  if (FINAL_BRACKETS[discipline]?.[group]) {
+    return [...FINAL_BRACKETS[discipline][group]];
   }
 
   if (group === "F-SF1" || group === "F-SF2" || group === "F-FINAL") {
-    return getFinalMatchPlayers(group, matches).filter(Boolean);
+    return getFinalBracketPlayers(discipline, group, matches).filter(Boolean);
   }
 
   return [];
@@ -773,12 +795,7 @@ function setupScoreForm() {
       return;
     }
 
-    const isKnockoutMatch = group.startsWith("P-") || group.startsWith("F-");
-    const existingPhaseMatch = isKnockoutMatch
-      ? getDisciplineMatches(discipline).find(m => m.group_name === group)
-      : null;
-
-    const existing = existingPhaseMatch || getDisciplineMatches(discipline)
+    const existing = getDisciplineMatches(discipline)
       .find(m =>
         m.group_name === group &&
         (
