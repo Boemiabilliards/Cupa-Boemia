@@ -1903,3 +1903,278 @@ box-shadow:
 0 8px 25px rgba(0,0,0,.4),
 inset -4px -5px 7px rgba(0,0,0,.5);
 }
+/* =========================================================
+   PIRAMIDA FINALA — ACCENT ROSU DE CAMPIONAT
+   ========================================================= */
+.final-champions-bracket {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(239, 68, 68, .58);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(220, 38, 38, .16), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+  box-shadow: 0 0 0 1px rgba(239,68,68,.08), 0 18px 42px rgba(127, 29, 29, .16);
+}
+
+.final-champions-bracket::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #7f1d1d, #ef4444, #fca5a5, #ef4444, #7f1d1d);
+}
+
+.final-champions-bracket > .final-bracket-heading h3 {
+  color: #fca5a5;
+  text-shadow: 0 0 18px rgba(239,68,68,.22);
+}
+
+.final-champions-bracket > h4 {
+  color: #fca5a5;
+}
+
+.final-bracket-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 4px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.final-bracket-heading h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: clamp(19px, 3vw, 26px);
+  letter-spacing: .04em;
+}
+
+.final-bracket-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.final-bracket-count {
+  min-width: 94px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 15px;
+  border: 1px solid rgba(239,68,68,.72);
+  border-radius: 15px;
+  background: rgba(127,29,29,.22);
+}
+
+.final-bracket-count strong {
+  color: #f87171;
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.final-bracket-count small {
+  margin-top: 5px;
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.final-bracket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.final-bracket-match {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+}
+
+.final-bracket-match > span:first-child {
+  width: fit-content;
+  min-width: 0;
+  height: auto;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.final-bracket-match > strong {
+  display: block;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.055);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.final-bracket-match > span:not(:first-child) {
+  text-align: center;
+}
+
+.final-bracket-match > strong.match-winner {
+  border: 1px solid #ef4444;
+  background: linear-gradient(135deg, rgba(127,29,29,.62), rgba(185,28,28,.32));
+  color: #fecaca;
+  box-shadow: 0 0 18px rgba(239,68,68,.16);
+}
+
+.final-bracket-match .match-score {
+  text-align: center;
+  color: #f87171;
+  font-size: 18px;
+  font-weight: 950;
+}
+
+.final-bracket-match > small {
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+}
+
+.final-bracket-last {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.final-champion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid rgba(248,113,113,.9);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(248,113,113,.24), transparent 70%),
+    linear-gradient(135deg, rgba(127,29,29,.72), rgba(69,10,10,.88));
+  box-shadow: 0 12px 30px rgba(127,29,29,.24), inset 0 1px 0 rgba(255,255,255,.12);
+  text-align: center;
+}
+
+.final-champion span {
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: .14em;
+}
+
+.final-champion strong {
+  color: #fff;
+  font-size: 23px;
+  text-shadow: 0 2px 14px rgba(239,68,68,.28);
+}
+
+@media (max-width: 600px) {
+  .final-bracket-heading {
+    align-items: flex-start;
+  }
+  .final-bracket-count {
+    min-width: 76px;
+    padding: 10px;
+  }
+  .final-bracket-count strong {
+    font-size: 22px;
+  }
+  .final-bracket-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* =========================================================
+   ACCES RAPID LA PIRAMIDA FINALA
+   ========================================================= */
+.nav-final-pyramid {
+  color: #fecaca !important;
+  font-weight: 950 !important;
+  border: 1px solid rgba(239, 68, 68, .55);
+  background: rgba(127, 29, 29, .20);
+  text-shadow: 0 0 12px rgba(239, 68, 68, .22);
+}
+
+.nav-final-pyramid:hover {
+  color: #fff !important;
+  background: rgba(185, 28, 28, .34) !important;
+  border-color: #ef4444;
+}
+
+.final-pyramid-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 22px;
+  border: 2px solid #ef4444 !important;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #991b1b, #dc2626 58%, #b91c1c) !important;
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 1000 !important;
+  letter-spacing: .055em;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  box-shadow: 0 9px 28px rgba(185, 28, 28, .32), inset 0 1px 0 rgba(255,255,255,.18);
+  animation: finalPyramidPulse 2.4s ease-in-out infinite;
+}
+
+.final-pyramid-cta span {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.final-pyramid-cta:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, #b91c1c, #ef4444 58%, #991b1b) !important;
+  border-color: #fca5a5 !important;
+  box-shadow: 0 13px 34px rgba(185, 28, 28, .42), 0 0 0 3px rgba(239,68,68,.12);
+}
+
+#top8 {
+  scroll-margin-top: 24px;
+}
+
+@keyframes finalPyramidPulse {
+  0%, 100% { box-shadow: 0 9px 28px rgba(185, 28, 28, .28), inset 0 1px 0 rgba(255,255,255,.18); }
+  50% { box-shadow: 0 11px 34px rgba(239, 68, 68, .42), 0 0 0 3px rgba(239,68,68,.10), inset 0 1px 0 rgba(255,255,255,.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .final-pyramid-cta { animation: none; }
+}
+
+
+/* CUPA BOEMIA — PANOU CAMPION + ACCENT ROSU PIRAMIDA */
+.champion-banner-wrap { width: min(920px, calc(100% - 36px)); margin: -12px auto 28px; }
+.champion-banner-wrap[hidden] { display: none !important; }
+.champion-banner { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: clamp(22px, 5vw, 38px) 18px; border: 1px solid rgba(248,113,113,.78); border-radius: 20px; background: radial-gradient(ellipse at 50% 0%, rgba(239,68,68,.25), transparent 68%), linear-gradient(135deg, #260b0d, #100d10 58%, #2a1011); box-shadow: 0 16px 42px rgba(127,29,29,.25), inset 0 1px 0 rgba(255,255,255,.12); text-align: center; }
+.champion-banner::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, #7f1d1d, #ef4444, #fecaca, #ef4444, #7f1d1d); }
+.champion-banner-trophy { font-size: clamp(34px, 8vw, 54px); line-height: 1.1; filter: drop-shadow(0 5px 14px rgba(248,113,113,.28)); }
+.champion-banner-label { color: #fecaca; font-size: 11px; font-weight: 950; letter-spacing: .18em; }
+.champion-banner-name { color: #fff; font-size: clamp(25px, 6vw, 42px); line-height: 1.12; font-weight: 1000; overflow-wrap: anywhere; text-shadow: 0 3px 20px rgba(239,68,68,.28); }
+.champion-banner-discipline { color: #fca5a5; font-size: 12px; font-weight: 850; letter-spacing: .12em; }
+.champion-banner-crown { margin-top: 5px; padding: 6px 13px; border: 1px solid rgba(248,113,113,.55); border-radius: 999px; color: #fecaca; background: rgba(127,29,29,.25); font-size: 10px; font-weight: 950; letter-spacing: .12em; }
+nav a.nav-final-pyramid { color: #fecaca !important; font-weight: 950 !important; border: 1px solid rgba(239,68,68,.55); background: rgba(127,29,29,.20); text-shadow: 0 0 12px rgba(239,68,68,.22); }
+nav a.nav-final-pyramid:hover { color: #fff !important; background: rgba(185,28,28,.34) !important; border-color: #ef4444; }
+.hero-actions a.final-pyramid-cta { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 14px 22px; border: 2px solid #ef4444 !important; border-radius: 12px; background: linear-gradient(135deg, #991b1b, #dc2626 58%, #b91c1c) !important; color: #fff !important; font-size: 15px; font-weight: 1000 !important; letter-spacing: .055em; text-shadow: 0 1px 2px rgba(0,0,0,.35); box-shadow: 0 9px 28px rgba(185,28,28,.32), inset 0 1px 0 rgba(255,255,255,.18); animation: finalPyramidPulse 2.4s ease-in-out infinite; }
+.hero-actions a.final-pyramid-cta span { font-size: 21px; line-height: 1; }
+.hero-actions a.final-pyramid-cta:hover { transform: translateY(-2px); background: linear-gradient(135deg, #b91c1c, #ef4444 58%, #991b1b) !important; border-color: #fca5a5 !important; }
+.final-cta-button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; border: 2px solid #ef4444; border-radius: 14px; color: #fff; background: linear-gradient(135deg, #7f1d1d, #b91c1c); box-shadow: 0 9px 28px rgba(185,28,28,.25); cursor: pointer; }
+.final-cta-button strong { color: #fff; }
+.final-cta-button small { color: #fecaca; }
+#top8 { scroll-margin-top: 90px; }
+@media (max-width: 700px) { .champion-banner-wrap { width: calc(100% - 28px); margin: 0 auto 22px; } .hero-actions a.final-pyramid-cta { width: 100%; max-width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .hero-actions a.final-pyramid-cta { animation: none; } }
