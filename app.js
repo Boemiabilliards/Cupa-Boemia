@@ -462,7 +462,24 @@ function renderTop8(matches = allMatches) {
   const sf2Players = getFinalBracketPlayers(discipline, "F-SF2", matches);
   const finalPlayers = getFinalBracketPlayers(discipline, "F-FINAL", matches);
   const finalMatch = getMatchByCode("F-FINAL", matches);
-  const champion = finalMatch ? getWinner(finalMatch) : null;
+  const finalMatchValid = !!(finalMatch && finalPlayers[0] && finalPlayers[1] &&
+    ((finalMatch.player1 === finalPlayers[0] && finalMatch.player2 === finalPlayers[1]) ||
+     (finalMatch.player1 === finalPlayers[1] && finalMatch.player2 === finalPlayers[0])));
+  const champion = finalMatchValid ? getWinner(finalMatch) : null;
+
+  const championBanner = document.getElementById("championBanner");
+  if (championBanner) {
+    championBanner.hidden = !champion;
+    championBanner.innerHTML = champion ? `
+      <div class="champion-banner">
+        <div class="champion-banner-trophy" aria-hidden="true">🏆</div>
+        <div class="champion-banner-label">CAMPIONUL CUPEI BOEMIA</div>
+        <div class="champion-banner-name">${escapeHtml(champion)}</div>
+        <div class="champion-banner-discipline">${disciplineName(discipline)} · EDIȚIA 4</div>
+        <div class="champion-banner-crown" aria-hidden="true">★ LOCUL 1 ★</div>
+      </div>
+    ` : "";
+  }
 
   container.innerHTML = `
     <div class="bracket-round final-champions-bracket">
@@ -971,5 +988,21 @@ function setupAdmin() {
 document.addEventListener("DOMContentLoaded", async () => {
   setupScoreForm();
   setupAdmin();
+
+  const finalToggle = document.getElementById("toggleFinalBracket");
+  const finalBracket = document.getElementById("top8Bracket");
+  if (finalToggle && finalBracket) {
+    finalToggle.addEventListener("click", () => {
+      const willOpen = finalBracket.hidden;
+      finalBracket.hidden = !willOpen;
+      finalToggle.setAttribute("aria-expanded", String(willOpen));
+      const title = finalToggle.querySelector("strong");
+      if (title) title.textContent = willOpen ? "ÎNCHIDE PIRAMIDA TOP 8" : "DESCHIDE PIRAMIDA TOP 8";
+      if (willOpen) {
+        setTimeout(() => finalBracket.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      }
+    });
+  }
+
   await loadMatches();
 });
